@@ -74,8 +74,8 @@ public class Deck {
     public void initializeStandardDeck() {
         System.out.println("\uD83D\uDCD6Initializing standard deck...");
 
-        // Adding TroopCards (31 total - 57.4%)
-        // COMMON troops (28 cards)
+        // Adding TroopCards
+        // COMMON troops
         for (int i = 0; i < 8; i++) {
             addCard(new Skeleton());
         }
@@ -92,7 +92,7 @@ public class Deck {
             addCard(new GoblinBarrel());
         }
 
-        // RARE troops (8 cards)
+        // RARE troops
         for (int i = 0; i < 4; i++) {
             addCard(new Giant());
         }
@@ -101,13 +101,13 @@ public class Deck {
             addCard(new Valkyrie());
         }
 
-        // EPIC troops (3 cards)
+        // EPIC troops
         for (int i = 0; i < 3; i++) {
             addCard(new PEKKA());
         }
 
-        // Adding SpellCards (13 total - 24.1%)
-        // COMMON spells (10 cards)
+        // Adding SpellCards
+        // COMMON spells
         for (int i = 0; i < 6; i++) {
             addCard(new Log());
         }
@@ -116,23 +116,23 @@ public class Deck {
             addCard(new Fireball());
         }
 
-        // RARE spells (3 cards)
+        // RARE spells
         for (int i = 0; i < 3; i++) {
             addCard(new Heal());
         }
 
-        // Adding MonsterCards (10 total - 18.5%)
-        // COMMON monsters (5 cards)
+        // Adding MonsterCards
+        // COMMON monsters
         for (int i = 0; i < 5; i++) {
             addCard(new Goblin());
         }
 
-        // RARE monsters (3 cards)
+        // RARE monsters
         for (int i = 0; i < 3; i++) {
             addCard(new Dragon());
         }
 
-        // EPIC monsters (2 cards)
+        // EPIC monsters
         for (int i = 0; i < 2; i++) {
             addCard(new MegaKnight());
         }

@@ -34,6 +34,7 @@ Be the first player to reach **level 10**.
 ### Turn Structure
 1. **Regeneration** -- recover elixir and health.
 2. **Draw** -- draw one card. A monster is fought immediately, anything else goes to your hand.
+   Monsters are not dealt into the five opening cards; they are shuffled back into the deck.
 3. **Actions** -- play cards, buy levels, or view status (repeat as desired).
 4. **End Turn** -- if you hold more than 7 cards, choose which ones to discard.
 
@@ -50,7 +51,8 @@ A card you cannot pay for stays in your hand: elixir is checked before the card 
 When a monster is drawn, a four-phase battle begins:
 1. **Help** -- other players may join and add their power. They share the gold, and they share the penalty if the battle is lost.
 2. **Spells** -- the battling player can spend spells for a power boost. Ground-only spells such as the Log cannot be used against a flying monster.
-3. **Interference** -- opponents can spend spells to strengthen the monster.
+3. **Interference** -- opponents can spend spells to strengthen the monster. The same
+   ground/air restriction applies here.
 4. **Resolution** -- total player power vs. monster level decides the outcome.
 
 Each monster carries its own penalty: the Goblin costs a level, the Dragon deals 5 damage, the Mega Knight destroys one of your troops.

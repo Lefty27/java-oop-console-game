@@ -73,14 +73,32 @@ public class Game {
 
         deck.initializeStandardDeck();
 
+        //monsters are not dealt into an opening hand - nobody can fight one on turn 1,
+        //so they are put aside and shuffled back in afterwards
+        List<Card> setAside = new ArrayList<>();
+
         for (Player player : players) {
-            for (int i = 0; i < 5; i++) {
+            int dealt = 0;
+            while (dealt < 5) {
                 Card card = deck.draw();
-                if (card != null) {
+                if (card == null) {
+                    break;
+                }
+                if (card.triggersOnDraw()) {
+                    setAside.add(card);
+                } else {
                     player.drawCard(card);
+                    dealt++;
                 }
             }
-            System.out.println("✅ " + player.getName() + " drew 5 cards to start.");
+            System.out.println("✅ " + player.getName() + " drew " + dealt + " cards to start.");
+        }
+
+        for (Card card : setAside) {
+            deck.addCard(card);
+        }
+        if (!setAside.isEmpty()) {
+            deck.shuffle();
         }
 
         System.out.println("\n🎮 Let the game begin!");

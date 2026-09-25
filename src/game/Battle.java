@@ -184,7 +184,9 @@ public class Battle {
                 if (index > 0 && index <= spells.size()) {
                     SpellCard spell = spells.get(index - 1);
 
-                    if (other.spendElixir(spell.getElixirCost())) {
+                    if (!canUseAgainstMonster(spell)) {
+                        System.out.println("❌ " + spell.getName() + " does not work on a flying monster.");
+                    } else if (other.spendElixir(spell.getElixirCost())) {
                         totalPowerBonus -= spell.getPowerBonus(); // Negative bonus
                         other.removeSpell(spell);
                         game.discard(spell);
