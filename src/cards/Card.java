@@ -21,9 +21,16 @@ public abstract class Card {
         return description;
     }
 
-    //Polymorphic method to play the card
+    //Polymorphic method to play the card.
+    //Returns true if the card was really played, false if it could not be
+    //(for example not enough elixir) - then it stays in the player's hand.
 
-    public abstract void applyEffect(Player player, Game game);
+    public abstract boolean applyEffect(Player player, Game game);
+
+    //Monsters are fought the moment they are drawn, all other cards go to the hand
+    public boolean triggersOnDraw() {
+        return false;
+    }
 
     //Type of the card
     public abstract String getCardType();

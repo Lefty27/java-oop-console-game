@@ -36,3 +36,13 @@ bin/
 
 # Mac OS specific
 .DS_Store
+
+# AI assistant files
+.kiro/
+
+# Windows artifacts
+nul
+
+# Misc generated docs
+CARD_EXPANSION_SPEC.md
+PRESENTATION_MATERIAL.md

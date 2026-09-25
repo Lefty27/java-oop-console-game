@@ -25,7 +25,7 @@ public class Main {
         System.out.println("Enter number of players (2-4): ");
         int playerCount = getNumberInput(scanner, 2, 4);
 
-        Game game = new Game();
+        Game game = new Game(scanner);
 
         for (int i = 1; i <= playerCount; i++) {
             System.out.print("Enter name for Player " + i + ": ");

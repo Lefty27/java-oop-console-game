@@ -41,16 +41,19 @@ public class TroopCard  extends Card{
     }
 
     @Override
-    public void applyEffect(Player player, Game game) {
+    public boolean applyEffect(Player player, Game game) {
         //checking if there is enough elixir to play
-        if (player.spendElixir(elixirCost)) {
-            player.addTroop(this);
-            System.out.println(player.getName() + " played troop card: " + getName() +
-                    " with elixir cost " + elixirCost);
-        } else {
+        if (!player.spendElixir(elixirCost)) {
             System.out.println(player.getName() + " does not have enough elixir to play. You need "
                     + elixirCost + " elixir.");
+            return false;
         }
+
+        //the troop stays on the table, so it is not put into the discard pile
+        player.addTroop(this);
+        System.out.println(player.getName() + " played troop card: " + getName() +
+                " with elixir cost " + elixirCost);
+        return true;
     }
 
     @Override

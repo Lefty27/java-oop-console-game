@@ -6,7 +6,7 @@ import cards.SpellCard;
 import java.util.ArrayList;
 import java.util.List;
 
-// Represents a player in the card game by applying incapsulation principles(OOP)
+// Represents a player in the card game by applying encapsulation principles(OOP)
 public class Player {
     private String name;
     private int level;
@@ -89,22 +89,14 @@ public class Player {
 
     public void addLevel(int amount) {
         level += amount;
-        System.out.println(name + "gains " + amount + " level points! New level: " + level);
-
-        if (level >= 10) {
-            System.out.println(name + " has reached level 10 and wins the game!");
-        }
+        System.out.println(name + " gains " + amount + " level points! New level: " + level);
     }
 
+    //level never drops below 1, only losing all health takes a player out
     public void loseLevel(int amount) {
-        level -= amount;
-        System.out.println(name + "loses " + amount + " level points! New level: " + level);
-
-        if (level <= 0) {
-            level = 0;
-            isAlive = false;
-            System.out.println(name + " has reached level 0 and is out of the game!");
-        }
+        int before = level;
+        level = Math.max(1, level - amount);
+        System.out.println(name + " loses " + (before - level) + " level points! New level: " + level);
     }
     
     // managing health
@@ -126,7 +118,6 @@ public class Player {
 
     public void increaseMaxHealth(int amount) {
         maxHealth += amount;
-        health += amount;
         health += amount;
         System.out.println(name + "'s max health increases by " + amount + "! New max health: " + maxHealth);
     }
@@ -180,22 +171,22 @@ public class Player {
 
     public void addTroop(TroopCard troop) {
         troops.add(troop);
-        System.out.println(name + "receives a troop card: " + troop.getName() + ".");
+        System.out.println(name + " receives a troop card: " + troop.getName() + ".");
     }
 
     public void removeTroop(TroopCard troop) {
         troops.remove(troop);
-        System.out.println(name + "loses a troop card: " + troop.getName() + ".");
+        System.out.println(name + " loses a troop card: " + troop.getName() + ".");
     }
 
     public void addSpell(SpellCard spell) {
         spells.add(spell);
-        System.out.println(name + "receives a spell card: " + spell.getName() + ".");
+        System.out.println(name + " receives a spell card: " + spell.getName() + ".");
     }
 
     public void removeSpell(SpellCard spell) {
         spells.remove(spell);
-        System.out.println(name + "loses a spell card: " + spell.getName() + ".");
+        System.out.println(name + " loses a spell card: " + spell.getName() + ".");
     }
 
     // power calculation
@@ -220,6 +211,8 @@ public class Player {
         System.out.println("Health: " + health + "/" + maxHealth + " ❤ ");
         System.out.println("Gold: " + gold + " 💰 ");
         System.out.println("Elixir: " + elixir + "/" + maxElixir + " 🔮 ");
+        System.out.println("\nTotal Power: " + calcTotalPower()+ " ⚔️");
+        System.out.println("  (Level " + level + " + " + troops.size() + " troops)");
         System.out.println();
 
         System.out.println("Troops (" + troops.size() + "): ");
@@ -250,8 +243,6 @@ public class Player {
                 System.out.println(" " + (i + 1) + ". " + hand.get(i).getInfo());
             }
         }
-
-        System.out.println("\nTotal Power: " + calcTotalPower() + " ⚔️");
         System.out.println("=================================\n");
     }
 

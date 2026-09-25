@@ -11,20 +11,31 @@ import java.util.Scanner;
  */
 
 public class Game {
+    private static final int HAND_LIMIT = 7;
+    private static final int WINNING_LEVEL = 10;
+    private static final int LEVEL_PRICE = 10;
+
     private List<Player> players;
     private Deck deck;
     private int currentPlayerIndex;
     private int turnNumber;
     private boolean gameOver;
+    private Player winner;
     private Scanner scanner;
 
-    public Game() {
+    //the scanner comes from Main so the whole game reads from one input stream
+    public Game(Scanner scanner) {
         this.players = new ArrayList<>();
         this.deck = new Deck();
         this.currentPlayerIndex = 0;
-        this.turnNumber = 1;
+        this.turnNumber = 0;
         this.gameOver = false;
-        this.scanner = new Scanner(System.in);
+        this.winner = null;
+        this.scanner = scanner;
+    }
+
+    public Scanner getScanner() {
+        return scanner;
     }
 
     public void addPlayer(Player player) {
@@ -40,13 +51,18 @@ public class Game {
         return new ArrayList<>(players);
     }
 
+    //used by cards and by the battle to put a spent card into the discard pile
+    public void discard(Card card) {
+        deck.addToDiscard(card);
+    }
+
     public void start() {
         System.out.println("\n╔══════════════════════════════════╗");
-        System.out.println("║   CLASH ROYALE MUNCHKIN GAME       ║");
-        System.out.println("╚════════════════════════════════════╝\n");
+        System.out.println("║   CLASH ROYALE MUNCHKIN GAME     ║");
+        System.out.println("╚══════════════════════════════════╝\n");
 
         if (players.size() < 2) {
-            System.out.println("❌ Нужно минимум 2 игрока!");
+            System.out.println("❌ You need minimum 2 players!");
             return;
         }
 
@@ -57,7 +73,6 @@ public class Game {
 
         deck.initializeStandardDeck();
 
-        System.out.println("\n🃏 Deck initialized with standard cards.");
         for (Player player : players) {
             for (int i = 0; i < 5; i++) {
                 Card card = deck.draw();
@@ -70,7 +85,7 @@ public class Game {
 
         System.out.println("\n🎮 Let the game begin!");
         System.out.println("=====================================\n");
-        System.out.println("Goal: Reach level 10 to win the game!\n");
+        System.out.println("Goal: Reach level " + WINNING_LEVEL + " to win the game!\n");
         System.out.println("=====================================\n");
 
         gameLoop();
@@ -94,26 +109,30 @@ public class Game {
             }
 
             if (checkAllPlayersDead()) {
-                System.out.println("⚠️ All players have been defeated. Draw!.");
+                System.out.println("⚠️ All players have been defeated. Draw!");
                 gameOver = true;
                 break;
             }
 
             nextPlayer();
         }
-
-        scanner.close();
     }
 
     private void playTurn(Player player) {
+        turnNumber++;
+
         System.out.println("\n╔════════════════════════════════════╗");
-        System.out.println("║  ХОД " + turnNumber + " - " + player.getName() + " ║");
+        System.out.println("  TURN " + turnNumber + " - " + player.getName());
         System.out.println("╚════════════════════════════════════╝\n");
 
         phaseRegeneration(player);
         phaseDrawCard(player);
-        phaseActions(player);
-        phaseEndTurn(player);
+
+        //a lost battle can eliminate the player before the action phase
+        if (player.isAlive()) {
+            phaseActions(player);
+            phaseEndTurn(player);
+        }
     }
 
     private void phaseRegeneration(Player player) {
@@ -128,13 +147,23 @@ public class Game {
     }
 
     private void phaseDrawCard(Player player) {
-        System.out.println("\n--- \uD83C\uDFB4 Draw Card phase ---");
+        System.out.println("\n---🎴 Draw Card phase ---");
         Card card = deck.draw();
-        if (card != null) {
-            System.out.println(" You drew: " + card.getInfo());
-            System.out.println(" Activating the card!");
+
+        if (card == null) {
+            System.out.println(" No cards left to draw.");
+            return;
+        }
+
+        System.out.println(" You drew: " + card.getInfo());
+
+        //monsters attack immediately, they never enter the hand
+        if (card.triggersOnDraw()) {
             card.applyEffect(player, this);
             deck.addToDiscard(card);
+        } else {
+            player.drawCard(card);
+            System.out.println(" Card added to your hand.");
         }
         System.out.println();
     }
@@ -148,8 +177,8 @@ public class Game {
         while (continueTurn && player.isAlive()) {
             System.out.println("Actions:");
             System.out.println("    1. Play a card from hand");
-            System.out.println("    Show status");
-            System.out.println("    3. Buy level (10\uD83D\uDCB0)");
+            System.out.println("    2. Show status");
+            System.out.println("    3. Buy level (" + LEVEL_PRICE + "💰)");
             System.out.println("    4. End turn");
             System.out.print("Choose an action (1-4): ");
 
@@ -172,7 +201,7 @@ public class Game {
                     System.out.println("❌ Invalid action. Please choose again.");
             }
 
-            if (player.getLevel() >= 10) {
+            if (player.getLevel() >= WINNING_LEVEL) {
                 continueTurn = false;
             }
         }
@@ -191,7 +220,7 @@ public class Game {
             System.out.println(" " + (i + 1) + ". " + hand.get(i).getInfo());
         }
 
-        System.out.println("\nChoose a chard (0 - cancel): ");
+        System.out.print("\nChoose a card (0 - cancel): ");
         String input = scanner.nextLine().trim();
 
         try {
@@ -207,9 +236,12 @@ public class Game {
             }
 
             Card card = hand.get(choice - 1);
-            player.removeCard(card);
-            card.applyEffect(player, this);
-            deck.addToDiscard(card);
+
+            //the card leaves the hand only if it was really played;
+            //where it goes next (table or discard pile) is decided by the card itself
+            if (card.applyEffect(player, this)) {
+                player.removeCard(card);
+            }
 
         } catch (NumberFormatException e) {
             System.out.println("❌ Choose a number!");
@@ -217,7 +249,7 @@ public class Game {
     }
 
     private void buyLevel(Player player) {
-        if (player.spendGold(10)) {
+        if (player.spendGold(LEVEL_PRICE)) {
             player.addLevel(1);
             System.out.println("✅ " + player.getName() + " bought a level!");
         }
@@ -226,10 +258,31 @@ public class Game {
     private void phaseEndTurn(Player player) {
         System.out.println("🔚 End Turn phase " + player.getName());
 
-        List<Card> hand = player.getHand();
-        while (hand.size() > 7) {
-            System.out.println("⚠️ You have more than 7 cards. Discard a card:");
-            Card removed = hand.remove(hand.size() - 1);
+        while (player.getHand().size() > HAND_LIMIT) {
+            List<Card> hand = player.getHand();
+
+            System.out.println("⚠️ You have " + hand.size() + " cards, the limit is " + HAND_LIMIT + ".");
+            for (int i = 0; i < hand.size(); i++) {
+                System.out.println(" " + (i + 1) + ". " + hand.get(i).getInfo());
+            }
+            System.out.print("Choose a card to discard: ");
+
+            String input = scanner.nextLine().trim();
+            int choice;
+
+            try {
+                choice = Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                System.out.println("❌ Choose a number!");
+                continue;
+            }
+
+            if (choice < 1 || choice > hand.size()) {
+                System.out.println("❌ Invalid choice.");
+                continue;
+            }
+
+            Card removed = hand.get(choice - 1);
             player.removeCard(removed);
             deck.addToDiscard(removed);
             System.out.println(" Discarded: " + removed.getName());
@@ -239,7 +292,6 @@ public class Game {
     }
 
     private void nextPlayer() {
-        turnNumber++;
         currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
 
         int skipCount = 0;
@@ -251,7 +303,8 @@ public class Game {
 
     private boolean checkWinCondition() {
         for (Player player : players) {
-            if (player.getLevel() >= 10 && player.isAlive()) {
+            if (player.getLevel() >= WINNING_LEVEL && player.isAlive()) {
+                winner = player;
                 return true;
             }
         }
@@ -268,31 +321,19 @@ public class Game {
     }
 
     private void announceWinner() {
-        System.out.println("\n╔═════════════════════════════╗");
+        System.out.println("\n╔═══════════════════════════════╗");
         System.out.println("║          GAME OVER!           ║");
         System.out.println("╚═══════════════════════════════╝\n");
-
-        Player winner = null;
-        int maxLevel = 0;
-
-        for (Player player : players) {
-            if (player.isAlive() && player.getLevel() > maxLevel) {
-                maxLevel = player.getLevel();
-                winner = player;
-            }
-        }
 
         if (winner != null) {
             System.out.println("🏆 Winner: " + winner.getName() + " 🏆");
             System.out.println("Level: " + winner.getLevel() + " ⭐");
             System.out.println("Gold: " + winner.getGold() + " 💰");
             System.out.println("Health: " + winner.getHealth() + "❤️");
-
-            System.out.println("\n🎉 Congratulations " + winner.getName() + "! You have won the game! 🎉");
         }
 
-        System.out.println("Final results:");
-        for (int i = 0; i< players.size(); i++) {
+        System.out.println("\nFinal results:");
+        for (int i = 0; i < players.size(); i++) {
             Player p = players.get(i);
             String status = p.isAlive() ? "✅" : "💀";
             System.out.println(" " + (i + 1) + ". " + status + " " + p.toString());
